@@ -1,26 +1,42 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { useEffect, useState } from 'react'
+import GalleryPage from './pages/GalleryPage'
+import PhotoDetailPage from './pages/PhotoDetailPage'
 
-function App() {
+type Page = 'gallery' | 'detail'
+
+export default function App() {
+  const [currentPage, setCurrentPage] = useState<Page>('gallery')
+  const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const path = window.location.pathname
+    if (path.startsWith('/photos/')) {
+      const id = path.split('/')[2]
+      setSelectedPhotoId(id)
+      setCurrentPage('detail')
+    } else {
+      setCurrentPage('gallery')
+    }
+  }, [])
+
+  const handlePhotoClick = (id: number) => {
+    setSelectedPhotoId(String(id))
+    setCurrentPage('detail')
+    window.history.pushState({}, '', `/photos/${id}`)
+  }
+
+  const handleBackToGallery = () => {
+    setCurrentPage('gallery')
+    window.history.pushState({}, '', '/')
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
+    <>
+      {currentPage === 'gallery' ? (
+        <GalleryPage onPhotoClick={handlePhotoClick} />
+      ) : (
+        <PhotoDetailPage photoId={selectedPhotoId!} onBack={handleBackToGallery} />
+      )}
+    </>
+  )
 }
-
-export default App;
